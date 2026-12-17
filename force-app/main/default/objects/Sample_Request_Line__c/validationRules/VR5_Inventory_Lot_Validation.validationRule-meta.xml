@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR5_Inventory_Lot_Validation</fullName>
+    <active>true</active>
+    <description>Prevent expired, quarantined or mismatched inventory lots</description>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Rep_Inventory__c)),
+    OR(
+        Rep_Inventory__r.Expiry_Date__c &lt; TODAY(),
+        ISPICKVAL(Rep_Inventory__r.Status__c, &quot;Quarantined&quot;),
+        Sample_Product__c &lt;&gt; Rep_Inventory__r.Sample_Product__c
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Rep_Inventory__c</errorDisplayField>
+    <errorMessage>Selected inventory lot is expired, quarantined, or belongs to a different product.</errorMessage>
+</ValidationRule>

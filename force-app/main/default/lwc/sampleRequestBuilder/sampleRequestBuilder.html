@@ -1,0 +1,64 @@
+<template>
+    <lightning-card title="Sample Request Builder" icon-name="standard:product_request">
+        <div class="slds-var-p-around_medium slds-is-relative">
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={licenceInvalid}>
+                <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert">
+                    <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2>HCP ka licence expire ho chuka hai ya khali hai. Sample request nahi ban sakti.</h2>
+                </div>
+            </template>
+
+            <template lwc:elseif={showForm}>
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th>Product</th>
+                            <th>Annual Limit</th>
+                            <th>Used</th>
+                            <th>Remaining</th>
+                            <th>Quantity</th>
+                            <th>Lot</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={rows} for:item="row">
+                            <tr key={row.productId}>
+                                <td>{row.productName}</td>
+                                <td>{row.annualLimit}</td>
+                                <td>{row.used}</td>
+                                <td>{row.remaining}</td>
+                                <td>
+                                    <lightning-input type="number" variant="label-hidden" label="Quantity"
+                                        min="0" max={row.remaining} step="1"
+                                        value={row.quantity} disabled={row.disabled}
+                                        data-product={row.productId} onchange={handleQuantity}>
+                                    </lightning-input>
+                                </td>
+                                <td>
+                                    <lightning-combobox variant="label-hidden" label="Lot" placeholder="Select Lot "
+                                        options={row.lotOptions} value={row.lotId} disabled={row.lotDisabled}
+                                        data-product={row.productId} onchange={handleLot}>
+                                    </lightning-combobox>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+
+                <div class="slds-m-top_medium">
+                    <lightning-button variant="brand" label="Submit Request" onclick={handleSubmit} disabled={isSaving}></lightning-button>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error slds-m-top_small">{errorMessage}</p>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

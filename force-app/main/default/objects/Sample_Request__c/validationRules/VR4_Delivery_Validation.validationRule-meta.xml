@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR4_Delivery_Validation</fullName>
+    <active>true</active>
+    <description>Delivered request requires delivery date and captured signature</description>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Status__c, &quot;Delivered&quot;),
+    OR(
+        ISBLANK(Delivery_Date__c),
+        NOT(Signature_Captured__c)
+    )
+)</errorConditionFormula>
+    <errorMessage>Delivery Date and Signature Captured are required before marking a request as Delivered.</errorMessage>
+</ValidationRule>

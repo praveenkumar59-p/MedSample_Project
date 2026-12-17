@@ -1,0 +1,70 @@
+<template>
+    <lightning-card title="My Inventory" icon-name="standard:product_item">
+        <lightning-button slot="actions" label="Refresh" onclick={handleRefresh}></lightning-button>
+
+        <div class="slds-var-p-around_medium slds-is-relative">
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error">{errorMessage}</p>
+            </template>
+
+            <template lwc:if={isEmpty}>
+                <p>Aapke paas koi lot nahi hai.</p>
+            </template>
+
+            <template lwc:if={hasLots}>
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                    <thead class="slds-theme_shade">
+                        <tr>
+                            <th scope="col" class="slds-text-title_caps">
+                                <div class="slds-truncate">Lot</div>
+                            </th>
+                            <th scope="col" class="slds-text-title_caps">
+                                <div class="slds-truncate">Product</div>
+                            </th>
+                            <th scope="col" class="slds-text-title_caps">
+                                <div class="slds-truncate">Quantity</div>
+                            </th>
+                            <th scope="col" class="slds-text-title_caps">
+                                <div class="slds-truncate">Expiry</div>
+                            </th>
+                            <th scope="col" class="slds-text-title_caps">
+                                <div class="slds-truncate">Status</div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={lots} for:item="lot">
+                            <tr key={lot.id} class={lot.rowClass}>
+                                <td>{lot.lotNumber}</td>
+                                <td>{lot.productName}</td>
+                                <td>
+                                    {lot.quantity}
+                                    <template lwc:if={lot.lowStock}>
+                                        <span class="slds-badge slds-theme_error slds-m-left_x-small">Low stock</span>
+                                    </template>
+                                </td>
+                                <td>
+                                    
+                                    <lightning-formatted-date-time value={lot.expiryDate} year="numeric" month="short" day="2-digit" time-zone="UTC"></lightning-formatted-date-time>
+                                    <template lwc:if={lot.isExpired}>
+                                        <span class="slds-badge slds-theme_error slds-m-left_x-small">Expired</span>
+                                    </template>
+                                    <template lwc:if={lot.expiringSoon}>
+                                        <span class="slds-badge slds-m-left_x-small">Expiring soon</span>
+                                    </template>
+                                </td>
+                                <td>{lot.status}</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

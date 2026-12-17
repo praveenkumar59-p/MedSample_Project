@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR2_Quantity_Validation</fullName>
+    <active>true</active>
+    <description>Quantity must be at least 1 and cannot exceed product limit</description>
+    <errorConditionFormula>OR(
+    Quantity__c &lt; 1,
+    Quantity__c &gt; Sample_Product__r.Max_Units_Per_Request__c
+)</errorConditionFormula>
+    <errorDisplayField>Quantity__c</errorDisplayField>
+    <errorMessage>Quantity must be at least 1 and cannot exceed the product&apos;s maximum units per request.</errorMessage>
+</ValidationRule>
