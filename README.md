@@ -81,35 +81,33 @@ Suggested file location:
 
 The project includes five validation rules covering HCP eligibility, product limits, request data, and delivery requirements.
 
-| Validation Area | Expected Behaviour |
-|---|---|
-| HCP license validation | Prevents submission when the HCP license is blank or expired. |
-| Product quantity limit | Prevents requests exceeding the configured per-request limit. |
-| Annual HCP limit | Prevents requests exceeding the annual sample allowance. |
-| Inventory validation | Prevents invalid or unavailable inventory usage. |
-| Delivery validation | Enforces delivery date and signature requirements. |
-
-**Documentation pending:** Add the exact five Validation Rule API names, error messages, and negative test results after checking Salesforce Setup.
+| Rule Name | Object | Error Message | Active |
+|---|---|---|---|
+| `VR1_HCP_License_Validation` | Sample Request | Cannot submit request. HCP licence is blank or expired. | Yes |
+| `VR2_Quantity_Validation` | Sample Request Line | Quantity must be at least 1 and cannot exceed the product's maximum units per request. | Yes |
+| `VR3_Inactive_Product` | Sample Request Line | This product is inactive and cannot be requested. | Yes |
+| `VR4_Delivery_Validation` | Sample Request | Delivery Date and Signature Captured are required before marking a request as Delivered. | Yes |
+| `VR5_Inventory_Lot_Validation` | Sample Request Line | Selected inventory lot is expired, quarantined, or belongs to a different product. | Yes |
 
 ## 5. Flows and Automation
 
-The project includes four Salesforce Flows.
+The project includes five active Salesforce Flows.
 
-| Automation | Purpose |
-|---|---|
-| HCP and sample request automation | Supports sample request processing. |
-| Request and delivery automation | Supports request status and delivery operations. |
-| Expiry-related automation | Supports expiry notifications and inventory handling. |
-| Additional configured flow | Exact flow name and purpose to be verified from Salesforce Setup. |
+| Flow Label | Flow API Name | Process Type |
+|---|---|---|
+| Request Approval Flow | `Request_Approval_Flow` | Autolaunched Flow |
+| Record Delivery Flow | `Record_Delivery_Flow` | Screen Flow |
+| Licence Expiry Reminder | `Licence_Expiry_Reminder` | Autolaunched Flow |
+| Low Stock Alert | `Low_Stock_Alert` | Autolaunched Flow |
+| Complete Low Stock Task Flow | `Complete_Low_Stock_Task_Flow` | Autolaunched Flow |
 
-**Documentation pending:** Replace these descriptions with the exact four Flow API names, flow types, entry criteria, and fault-path handling.
+All five Flows were verified as active in Salesforce Setup.
 
 ### Approval Process
 
 - Approval Process: `Sample_Request__c.Sample_Request_Manager_Approval`
 - Approval condition: `Approval_Threshold_Met__c = True`
 - Manager approval and rejection are handled by the designated manager user.
-
 ## 6. Apex Components
 
 | Component | Purpose |
@@ -156,18 +154,17 @@ The project includes CSV templates for:
 
 **Acceptance requirement:** At least 20 parent records and 50 child records. Record the final verified counts here after checking Salesforce.
 
-## 10. Testing Results
+## Apex Test Results
 
-Previously recorded Apex test results:
+- Total Tests Run: 128
+- Tests Passed: 122
+- Tests Failed: 6
+- Pass Rate: 95%
+- Org-Wide Code Coverage: 19%
+- MedSample Apex Classes Coverage: 91%–100%
 
-| Test Result | Value |
-|---|---:|
-| Tests Run | 21 |
-| Tests Passed | 21 |
-| Tests Failed | 0 |
-| Org-Wide Code Coverage | 98% |
+Note: Six failures are from unrelated practice classes. All three SampleRequestLineTriggerTest methods passed.
 
-**Note:** Rerun the complete Apex test suite before the final submission and replace these values with the latest verified report.
 
 ### Run Apex Tests
 
