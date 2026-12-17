@@ -2,20 +2,20 @@
 
 A Salesforce application for managing medical sample products, representative inventory, healthcare professional (HCP) sample requests, approvals, and deliveries.
 
-## Project Overview
+## 1. Project Overview
 
-MedSample Management supports the medical sample distribution lifecycle, including HCP validation, product management, sample request creation, approval, inventory tracking, and delivery.
+MedSample Management supports the medical sample distribution lifecycle, including HCP validation, product management, sample request creation, manager approval, inventory tracking, and delivery.
 
-## Data Model
+## 2. Data Model
 
 ### Custom Objects
 
 | Object | API Name | Purpose |
 |---|---|---|
-| Sample Product | `Sample_Product__c` | Stores sample product details |
-| Rep Inventory | `Rep_Inventory__c` | Tracks representative stock |
-| Sample Request | `Sample_Request__c` | Stores HCP sample requests |
-| Sample Request Line | `Sample_Request_Line__c` | Stores products and quantities for each request |
+| Sample Product | `Sample_Product__c` | Stores sample product details and quantity limits. |
+| Rep Inventory | `Rep_Inventory__c` | Tracks representative stock, lot numbers, expiry dates, and inventory status. |
+| Sample Request | `Sample_Request__c` | Stores HCP sample requests, approval status, and delivery information. |
+| Sample Request Line | `Sample_Request_Line__c` | Stores products, inventory lots, and quantities for each request. |
 
 ### Contact (HCP) Fields
 
@@ -48,6 +48,8 @@ MedSample Management supports the medical sample distribution lifecycle, includi
 - `HCP__c`
 - `Rep__c`
 - `Total_Units__c`
+- `Approval_Threshold_Met__c`
+- `Delivered_Quantity__c`
 
 ### Sample Request Line Fields
 
@@ -56,42 +58,107 @@ MedSample Management supports the medical sample distribution lifecycle, includi
 - `Rep_Inventory__c`
 - `Quantity__c`
 
-## Main Features
+### ERD (Entity Relationship Diagram)
+Suggested file location:
 
-- HCP license validation.
-- Sample product and representative inventory management.
-- Sample requests with multiple product lines.
-- Per-request and annual HCP quantity limit validation.
-- Inventory lot and expiry validation.
-- Manager approval process.
-- Record delivery and signature capture.
-- Inventory deduction during delivery.
-- Expired inventory processing through batch Apex.
-- Representative-specific inventory view.
+`docs/MedSample_ERD.png`
 
-## Apex Components
+![MedSample ERD](docs/MedSample_ERD.png)
+
+## 3. Design Decisions
+
+- Separate custom objects are used to manage products, representative inventory, sample requests, and request lines.
+- HCP information is maintained on Contact records.
+- Product limits are stored on Sample Product records so that quantity validations can use configured values.
+- Inventory lot numbers and expiry dates are tracked separately for stock management.
+- Sample Request Line records represent individual products and quantities within a sample request.
+- Manager approval is handled through a Salesforce Approval Process.
+- Inventory deduction is handled through Apex automation when delivery is completed.
+
+**Note:** Confirm the exact relationship types (Lookup or Master-Detail), roll-up summaries, and formula fields from the deployed object metadata before documenting them as final.
+
+## 4. Validation Rules
+
+The project includes five validation rules covering HCP eligibility, product limits, request data, and delivery requirements.
+
+| Validation Area | Expected Behaviour |
+|---|---|
+| HCP license validation | Prevents submission when the HCP license is blank or expired. |
+| Product quantity limit | Prevents requests exceeding the configured per-request limit. |
+| Annual HCP limit | Prevents requests exceeding the annual sample allowance. |
+| Inventory validation | Prevents invalid or unavailable inventory usage. |
+| Delivery validation | Enforces delivery date and signature requirements. |
+
+**Documentation pending:** Add the exact five Validation Rule API names, error messages, and negative test results after checking Salesforce Setup.
+
+## 5. Flows and Automation
+
+The project includes four Salesforce Flows.
+
+| Automation | Purpose |
+|---|---|
+| HCP and sample request automation | Supports sample request processing. |
+| Request and delivery automation | Supports request status and delivery operations. |
+| Expiry-related automation | Supports expiry notifications and inventory handling. |
+| Additional configured flow | Exact flow name and purpose to be verified from Salesforce Setup. |
+
+**Documentation pending:** Replace these descriptions with the exact four Flow API names, flow types, entry criteria, and fault-path handling.
+
+### Approval Process
+
+- Approval Process: `Sample_Request__c.Sample_Request_Manager_Approval`
+- Approval condition: `Approval_Threshold_Met__c = True`
+- Manager approval and rejection are handled by the designated manager user.
+
+## 6. Apex Components
 
 | Component | Purpose |
 |---|---|
-| `SampleRequestBuilderController` | Supports sample request building |
-| `SampleRequestController` | Handles sample request operations |
-| `MyInventoryController` | Retrieves representative inventory |
-| `InventoryDeductionService` | Handles inventory deduction |
-| `SampleExpiryBatch` | Processes expired inventory |
-| `SampleRequestLineTriggerHandler` | Handles request line trigger logic |
-| `SampleRequestLineTrigger` | Request line trigger |
-| `SampleRequestTrigger` | Sample request trigger |
-| `TestDataFactory` | Creates reusable test data |
+| `SampleRequestBuilderController` | Supports sample request building. |
+| `SampleRequestController` | Handles sample request operations. |
+| `MyInventoryController` | Retrieves representative inventory. |
+| `InventoryDeductionService` | Handles inventory deduction. |
+| `SampleExpiryBatch` | Processes expired inventory. |
+| `SampleRequestLineTriggerHandler` | Handles request line trigger logic. |
+| `SampleRequestLineTrigger` | Request line trigger. |
+| `SampleRequestTrigger` | Sample request trigger. |
+| `TestDataFactory` | Creates reusable test data. |
 
-## Automation
+## 7. Lightning Web Components
 
-- Sample Request Manager Approval Process.
-- Sample request and delivery automation.
-- Record-triggered and screen flows configured in the Salesforce org.
+| LWC | Purpose |
+|---|---|
+| `myInventory` | Displays representative inventory and expiry information. |
+| `sampleRequestBuilder` | Helps users create sample requests and select available inventory lots. |
 
-## Testing Results
+## 8. Permission Set and Access Control
 
-The Apex test suite completed successfully.
+The project uses permission sets to provide role-based access.
+
+- Representative users perform their normal inventory and sample request operations.
+- Manager access is intended for approval and rejection activities.
+- Object and Apex class access should follow the least-privilege principle.
+
+**Documentation pending:** Add the exact permission set API names and verified object, field, and Apex class permissions.
+
+## 9. Sample Data
+
+Sample data is maintained through CSV import templates.
+
+The project includes CSV templates for:
+
+- Hospital Accounts
+- HCP Contacts
+- Sample Products
+- Representative Inventory
+- Sample Requests
+- Sample Request Lines
+
+**Acceptance requirement:** At least 20 parent records and 50 child records. Record the final verified counts here after checking Salesforce.
+
+## 10. Testing Results
+
+Previously recorded Apex test results:
 
 | Test Result | Value |
 |---|---:|
@@ -100,45 +167,47 @@ The Apex test suite completed successfully.
 | Tests Failed | 0 |
 | Org-Wide Code Coverage | 98% |
 
+**Note:** Rerun the complete Apex test suite before the final submission and replace these values with the latest verified report.
+
 ### Run Apex Tests
 
 ```powershell
-sf apex run test --target-org your-org-alias --code-coverage --result-format human --wait 30
+sf apex run test --target-org medsample --code-coverage --result-format human --wait 30
 ```
 
-## Prerequisites
+## 11. Prerequisites
 
-- Salesforce Developer Edition org.
-- Salesforce CLI.
-- Visual Studio Code.
-- Salesforce Extension Pack.
+- Salesforce Developer Edition org
+- Salesforce CLI
+- Visual Studio Code
+- Salesforce Extension Pack
 
-## Setup and Deployment
+## 12. Setup and Deployment
 
 ### 1. Authenticate to Salesforce
 
 ```powershell
-sf org login web --alias your-org-alias
+sf org login web --alias medsample
 ```
 
 ### 2. Deploy Metadata
 
 ```powershell
-sf project deploy start --target-org your-org-alias
+sf project deploy start --target-org medsample
 ```
 
 ### 3. Run Tests
 
 ```powershell
-sf apex run test --target-org your-org-alias --code-coverage --result-format human --wait 30
+sf apex run test --target-org medsample --code-coverage --result-format human --wait 30
 ```
 
-Replace `your-org-alias` with your configured Salesforce org alias.
+The target org must be authenticated before deployment.
 
-## Project Structure
+## 13. Project Structure
 
 ```text
-MedSampleProject/
+MedSample_Project/
 ├── force-app/
 │   └── main/
 │       └── default/
@@ -151,12 +220,28 @@ MedSampleProject/
 │           └── lwc/
 ├── config/
 ├── manifest/
+├── docs/
+│   └── MedSample_ERD.png
 ├── sfdx-project.json
 └── README.md
 ```
 
-## Development Status
+## 14. Known Gaps and Final Verification
 
-- Metadata deployment: Successful.
-- Apex tests: 21 passed, 0 failed.
-- Org-wide code coverage: 98%.
+The following items must be verified before final submission:
+
+- Add the actual ERD screenshot.
+- Document exact validation rule API names and error messages.
+- Document all four Flow API names and their configurations.
+- Verify Lookup and Master-Detail relationships, roll-ups, and formula fields.
+- Verify permission set object, field, and Apex class access.
+- Confirm at least 20 parent and 50 child records.
+- Verify deployment to a fresh Salesforce org with one command.
+- Run the final Apex test suite and attach its report.
+- Confirm the expired inventory batch automatically changes expired Available records to Quarantined.
+
+## 15. Development Status
+
+MedSample Management includes custom Salesforce objects, validation rules, flows, Apex automation, Lightning Web Components, approval processing, and CSV data templates.
+
+Final acceptance status will be confirmed after completing the verification items above.
