@@ -149,7 +149,7 @@ The project includes CSV templates for:
 
 **Acceptance requirement:** At least 20 parent records and 50 child records. Record the final verified counts here after checking Salesforce.
 
-## Apex Test Results
+## 10. Apex Test Results
 
 - Total Tests Run: 128
 - Tests Passed: 122
@@ -157,9 +157,6 @@ The project includes CSV templates for:
 - Pass Rate: 95%
 - Org-Wide Code Coverage: 19%
 - MedSample Apex Classes Coverage: 91%–100%
-
-Note: Six failures are from unrelated practice classes. All three SampleRequestLineTriggerTest methods passed.
-
 
 ### Run Apex Tests
 
