@@ -59,9 +59,6 @@ MedSample Management supports the medical sample distribution lifecycle, includi
 - `Quantity__c`
 
 ### ERD (Entity Relationship Diagram)
-Suggested file location:
-
-`docs/MedSample_ERD.png`
 
 ![MedSample ERD](docs/MedSample_ERD.png)
 
@@ -133,11 +130,9 @@ All five Flows were verified as active in Salesforce Setup.
 
 The project uses permission sets to provide role-based access.
 
-- Representative users perform their normal inventory and sample request operations.
-- Manager access is intended for approval and rejection activities.
-- Object and Apex class access should follow the least-privilege principle.
-
-**Documentation pending:** Add the exact permission set API names and verified object, field, and Apex class permissions.
+- Praveen Kumar performs normal MedSample operations, including inventory management, HCP contacts, and sample request creation.
+- Yash 02 is assigned the Manager role for approving or rejecting sample requests.
+- Access is managed through permission sets following the least-privilege principle.
 
 ## 9. Sample Data
 
@@ -225,17 +220,11 @@ MedSample_Project/
 
 ## 14. Known Gaps and Final Verification
 
-The following items must be verified before final submission:
-
-- Add the actual ERD screenshot.
-- Document exact validation rule API names and error messages.
-- Document all four Flow API names and their configurations.
-- Verify Lookup and Master-Detail relationships, roll-ups, and formula fields.
-- Verify permission set object, field, and Apex class access.
-- Confirm at least 20 parent and 50 child records.
-- Verify deployment to a fresh Salesforce org with one command.
-- Run the final Apex test suite and attach its report.
-- Confirm the expired inventory batch automatically changes expired Available records to Quarantined.
+- Org-wide Apex code coverage is currently 19%.
+- Six unrelated practice-class tests fail.
+- Fresh-org deployment verification is pending.
+- Final sample data record counts need confirmation.
+- Exact permission set details need further documentation.
 
 ## 15. Development Status
 
